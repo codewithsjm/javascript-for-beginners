@@ -1,42 +1,22 @@
 const appName = "Spendly";
 const budget = 50;
-let coffee = 4.5;
-let lunch = 12.25;
-let groceries = 61.4;
-let total = coffee + lunch + groceries;
-const remaining = budget - total;
 
-let message;
-if (total > budget) {
-  message = `Over budget by $${Math.abs(remaining).toFixed(2)}`;
-} else if (total === budget) {
-  message = "Exactly on budget";
-} else {
-  message = `$${remaining.toFixed(2)} left this week`;
+const expenses = [
+  { title: "Coffee", amount: 4.5, category: "food" },
+  { title: "Lunch", amount: 12.25, category: "food" },
+  { title: "Train ticket", amount: 18.4, category: "transport" },
+  { title: "Groceries", amount: 61.4, category: "food" },
+  { title: "Movie night", amount: 14, category: "fun" },
+];
+
+// A classic for loop
+let total = 0;
+for (let i = 0; i < expenses.length; i++) {
+  total += expenses[i].amount;
 }
+console.log(total);
 
-console.log(message);
-
-const category = "food";
-let categoryLabel;
-
-switch (category) {
-  case "food":
-    categoryLabel = "Food & drink";
-    break;
-  case "transport":
-    categoryLabel = "Getting around";
-    break;
-  default:
-    categoryLabel = "Other";
+// A friendlier loop
+for (const expense of expenses) {
+  console.log(`${expense.title}: $${expense.amount.toFixed(2)}`);
 }
-
-console.log(categoryLabel);
-
-document.querySelector("#greeting").textContent = `Welcome to ${appName}`;
-document.querySelector("#total").textContent = `$${total.toFixed(2)}`;
-
-const statusElement = document.querySelector("#status");
-statusElement.textContent = message;
-statusElement.classList.toggle("over", total > budget);
-statusElement.classList.toggle("ok", total <= budget);
