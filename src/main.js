@@ -1,113 +1,40 @@
-const appName = "Spendly";
-const STORAGE_KEY = "spendly:v1";
+import { formatMoney } from "./money.js";
+import {
+  addExpense,
+  categoryTotals,
+  describeSpending,
+  removeExpense,
+  totalOf,
+} from "./expenses.js";
+import { fetchRates } from "./rates.js";
+import { loadState, resetState, saveState } from "./storage.js";
+
 const owner = { name: "Emma", city: "Austin" };
 
-const defaultState = {
-  budget: 50,
-  currency: "USD",
-  expenses: [
-    { id: "seed-1", title: "Coffee", amount: 4.5, category: "food" },
-    { id: "seed-2", title: "Lunch", amount: 12.25, category: "food" },
-    {
-      id: "seed-3",
-      title: "Train ticket",
-      amount: 18.4,
-      category: "transport",
-    },
-    { id: "seed-4", title: "Movie night", amount: 14, category: "fun" },
-  ],
-};
-
-function formatMoney(amount, currency = "USD") {
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency,
-  }).format(amount);
-}
-
-const totalOf = (items) => items.reduce((sum, item) => sum + item.amount, 0);
-
-function describeSpending(total, limit = 50) {
-  const remaining = limit - total;
-
-  if (total > limit) {
-    return {
-      text: `Over budget by ${formatMoney(Math.abs(remaining))}`,
-      isOver: true,
-    };
-  }
-
-  return { text: `${formatMoney(remaining)} left this week`, isOver: false };
-}
-
-function categoryTotals(items) {
-  return items.reduce((totals, item) => {
-    totals[item.category] = (totals[item.category] ?? 0) + item.amount;
-    return totals;
-  }, {});
-}
-
-function addExpense(items, newExpense) {
-  return [...items, newExpense];
-}
-
-function removeExpense(items, id) {
-  return items.filter((item) => item.id !== id);
-}
-
-async function fetchRates() {
-  const response = await fetch(
-    "https://api.frankfurter.dev/v1/latest?base=USD&symbols=GBP,EUR",
-  );
-  if (!response.ok) {
-    throw new Error(`Rates request failed (${response.status})`);
-  }
-
-  const data = await response.json();
-  return { USD: 1, ...data.rates };
-}
-
+let state = loadState();
 let rates = { USD: 1 };
 let ratesMessage = "";
-
-function showConverted(totalInDollars) {
-  const { currency } = state;
-  const element = document.querySelector("#converted");
-
-  if (currency === "USD") {
-    element.textContent = ratesMessage;
-  } else if (rates[currency] === undefined) {
-    element.textContent = ratesMessage;
-  } else {
-    const converted = totalInDollars * rates[currency];
-    element.textContent = `About ${formatMoney(converted, currency)} at today's rate`;
-  }
-}
-
-function loadState() {
-  try {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    return saved ? JSON.parse(saved) : structuredClone(defaultState);
-  } catch {
-    return structuredClone(defaultState); // saved text was broken: start fresh
-  }
-}
-
-function saveState() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-}
-
-let state = loadState();
 
 // One place changes the data, saves it, and redraws the page.
 function setState(changes) {
   state = { ...state, ...changes };
-  saveState();
+  saveState(state);
   render();
 }
 
+function showConverted(totalInDollars) {
+  const element = document.querySelector("#converted");
+  const rate = rates[state.currency];
+
+  if (state.currency === "USD" || rate === undefined) {
+    element.textContent = ratesMessage;
+  } else {
+    element.textContent = `About ${formatMoney(totalInDollars * rate, state.currency)} at today's rate`;
+  }
+}
+
 function render() {
-  const { budget, expenses } = state;
+  const { budget, expenses, currency } = state;
   const total = totalOf(expenses);
   const summary = describeSpending(total, budget);
 
@@ -115,7 +42,7 @@ function render() {
     `Welcome back, ${owner.name}`;
   document.querySelector("#total").textContent = formatMoney(total);
   document.querySelector("#budget").value = budget;
-  document.querySelector("#currency").value = state.currency;
+  document.querySelector("#currency").value = currency;
   showConverted(total);
 
   const statusElement = document.querySelector("#status");
@@ -210,9 +137,8 @@ document.querySelector("#currency").addEventListener("change", (event) => {
 });
 
 document.querySelector("#reset").addEventListener("click", () => {
-  localStorage.removeItem(STORAGE_KEY);
-  state = structuredClone(defaultState);
-  render();
+  resetState();
+  location.reload();
 });
 
 render();
