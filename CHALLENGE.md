@@ -1,7 +1,7 @@
-# Challenge: one more API
+# Challenge: grow the modules
 
-1. Add `JPY` to the currency list (change the `symbols=` part of the URL and add an `<option>`).
-2. Show the date the rates were published (it is in `data.date`).
-3. Turn off your Wi-Fi, reload the page, and check that the friendly error message appears.
+1. Create `src/stats.js` that exports `averageExpense(items)` and import it in `main.js`.
+2. Add a `locale` setting and format dates with it (`en-US` or `en-GB`).
+3. Add `highestCategory()` to `ExpenseStore`. It should return the category with the biggest total (use the Map).
 
-Bonus: cache the rates in `localStorage` so the page still shows converted totals offline.
+Bonus: why can't you read `store.#items` from `main.js`? Try it and read the error.

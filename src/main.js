@@ -1,7 +1,9 @@
 import { formatMoney } from "./money.js";
+import { formatDate, today } from "./dates.js";
 import { ExpenseStore, describeSpending } from "./expenses.js";
 import { fetchRates } from "./rates.js";
 import { loadState, resetState, saveState } from "./storage.js";
+import { isValidAmount, isValidTitle } from "./validate.js";
 
 const owner = { name: "Emma", city: "Austin" };
 
@@ -44,10 +46,13 @@ function render() {
   statusElement.classList.toggle("ok", !summary.isOver);
 
   document.querySelector("#expenses").innerHTML = store.items
-    .map(({ id, title, amount, category }) => {
+    .map(({ id, title, amount, category, date }) => {
       return `
         <li>
-          <span class="title">${title}</span>
+          <span class="title">
+            ${title}
+            <small>${formatDate(date)}</small>
+          </span>
           <span class="tag">${category}</span>
           <span class="amount">${formatMoney(amount)}</span>
           <button class="delete" data-id="${id}" aria-label="Delete ${title}">
@@ -93,20 +98,21 @@ form.addEventListener("submit", (event) => {
   event.preventDefault();
 
   const data = new FormData(form);
-  const title = data.get("title").trim();
-  const amount = Number(data.get("amount"));
+  const title = data.get("title");
+  const rawAmount = data.get("amount");
 
-  if (!title || !(amount > 0)) {
-    errorElement.textContent = "Enter a title and an amount above 0.";
+  if (!isValidTitle(title) || !isValidAmount(rawAmount)) {
+    errorElement.textContent = "Enter a title and an amount like 12 or 12.50.";
     return;
   }
 
   errorElement.textContent = "";
   store.add({
     id: String(Date.now()),
-    title,
-    amount,
+    title: title.trim(),
+    amount: Number(rawAmount),
     category: data.get("category"),
+    date: today(),
   });
 
   persist();
