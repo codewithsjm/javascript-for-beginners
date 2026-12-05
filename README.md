@@ -39,6 +39,16 @@ Stuck? Compare your code with the tag, or run `git diff js05 js06` to see what c
 
 Each part also has a `CHALLENGE.md`: a small task to try yourself before you watch the solution.
 
+## Live demo
+
+The finished app is deployed with GitHub Pages: https://codewithsjm.github.io/javascript-for-beginners/
+
+## Extras
+
+- [`CHEATSHEET.md`](CHEATSHEET.md): the whole course on one page
+- [`PRACTICE.md`](PRACTICE.md): a 30-day practice plan and what to learn next
+- [`DEBUGGING.md`](DEBUGGING.md): a debugging checklist
+
 ## Requirements
 
 A modern browser and a code editor ([VS Code](https://code.visualstudio.com/) works great). For the small terminal examples and the tests you also

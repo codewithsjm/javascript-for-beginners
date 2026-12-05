@@ -1,7 +1,6 @@
-# Challenge: write your own test
+# Final challenge: make it yours
 
-1. Add a test for `ExpenseStore.remove` that checks nothing happens when the id does not exist.
-2. Write a failing test first for a new `averageExpense()` method, then make it pass (that is TDD).
-3. Run `npm run check`. Then break a rule on purpose (an unused variable) and read ESLint's message.
-
-Bonus: how would you test `formatDate` for the UK format? Which function would you change?
+1. Pick one feature (a chart, editable expenses, CSV export, dark/light mode) and build it.
+2. Add a test for the new logic and run `npm run check`.
+3. Push your own copy to GitHub and turn on Pages (Settings > Pages > GitHub Actions).
+4. Share the link with one person and ask what confused them.
