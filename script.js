@@ -96,20 +96,31 @@ function render() {
 }
 
 const form = document.querySelector("#expense-form");
+const errorElement = document.querySelector("#form-error");
 
 form.addEventListener("submit", (event) => {
   event.preventDefault(); // stop the page from reloading
 
   const data = new FormData(form);
-  const newExpense = {
-    id: String(Date.now()),
-    title: data.get("title"),
-    amount: data.get("amount"),
-    category: data.get("category"),
-  };
+  const title = data.get("title").trim();
+  const amount = Number(data.get("amount")); // form values are strings!
 
-  expenses = addExpense(expenses, newExpense);
+  if (!title || !(amount > 0)) {
+    errorElement.textContent = "Enter a title and an amount above 0.";
+    return;
+  }
+
+  errorElement.textContent = "";
+  expenses = addExpense(expenses, {
+    id: String(Date.now()),
+    title,
+    amount,
+    category: data.get("category"),
+  });
+
   render();
+  form.reset();
+  form.elements.title.focus();
 });
 
 render();
