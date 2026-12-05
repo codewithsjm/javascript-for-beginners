@@ -6,7 +6,16 @@
   "description": "Spendly: an expense tracker you build while learning JavaScript.",
   "scripts": {
     "start": "npx serve .",
-    "test": "node --test"
+    "test": "node --test",
+    "format": "prettier --write .",
+    "lint": "eslint .",
+    "check": "prettier --check . && eslint . && node --test"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0",
+    "prettier": "3.10.2"
+  }
 }

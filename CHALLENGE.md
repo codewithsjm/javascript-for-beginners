@@ -1,6 +1,7 @@
-# Challenge: be the detective
+# Challenge: write your own test
 
-1. Open `examples/debugging/cart.html`. Use a breakpoint in `totalToPay` and the Watch panel to find the bug,
-   then compare with `cart-fixed.js`.
-2. Add a bug on purpose to Spendly (misspell an element id) and fix it using only the Console error.
-3. In the Network tab, reload Spendly and find the rates request. What is its status code and how long did it take?
+1. Add a test for `ExpenseStore.remove` that checks nothing happens when the id does not exist.
+2. Write a failing test first for a new `averageExpense()` method, then make it pass (that is TDD).
+3. Run `npm run check`. Then break a rule on purpose (an unused variable) and read ESLint's message.
+
+Bonus: how would you test `formatDate` for the UK format? Which function would you change?
