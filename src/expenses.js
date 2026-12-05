@@ -1,7 +1,44 @@
 import { formatMoney } from "./money.js";
 
-export const totalOf = (items) =>
-  items.reduce((sum, item) => sum + item.amount, 0);
+export class ExpenseStore {
+  #items; // private: only code inside the class can touch it
+
+  constructor(items = []) {
+    this.#items = [...items];
+  }
+
+  get items() {
+    return [...this.#items];
+  }
+
+  get total() {
+    return this.#items.reduce((sum, item) => sum + item.amount, 0);
+  }
+
+  add(expense) {
+    this.#items.push(expense);
+  }
+
+  remove(id) {
+    this.#items = this.#items.filter((item) => item.id !== id);
+  }
+
+  // A Map remembers the order you add keys and works with any key type.
+  totalsByCategory() {
+    const totals = new Map();
+
+    for (const { category, amount } of this.#items) {
+      totals.set(category, (totals.get(category) ?? 0) + amount);
+    }
+
+    return totals;
+  }
+
+  // A Set keeps every value only once.
+  categories() {
+    return new Set(this.#items.map((item) => item.category));
+  }
+}
 
 export function describeSpending(total, limit = 50) {
   const remaining = limit - total;
@@ -14,19 +51,4 @@ export function describeSpending(total, limit = 50) {
   }
 
   return { text: `${formatMoney(remaining)} left this week`, isOver: false };
-}
-
-export function categoryTotals(items) {
-  return items.reduce((totals, item) => {
-    totals[item.category] = (totals[item.category] ?? 0) + item.amount;
-    return totals;
-  }, {});
-}
-
-export function addExpense(items, newExpense) {
-  return [...items, newExpense];
-}
-
-export function removeExpense(items, id) {
-  return items.filter((item) => item.id !== id);
 }

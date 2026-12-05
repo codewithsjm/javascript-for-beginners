@@ -1,48 +1,41 @@
 import { formatMoney } from "./money.js";
-import {
-  addExpense,
-  categoryTotals,
-  describeSpending,
-  removeExpense,
-  totalOf,
-} from "./expenses.js";
+import { ExpenseStore, describeSpending } from "./expenses.js";
 import { fetchRates } from "./rates.js";
 import { loadState, resetState, saveState } from "./storage.js";
 
 const owner = { name: "Emma", city: "Austin" };
 
-let state = loadState();
+const saved = loadState();
+const store = new ExpenseStore(saved.expenses);
+const settings = { budget: saved.budget, currency: saved.currency };
+
 let rates = { USD: 1 };
 let ratesMessage = "";
 
-// One place changes the data, saves it, and redraws the page.
-function setState(changes) {
-  state = { ...state, ...changes };
-  saveState(state);
-  render();
+function persist() {
+  saveState({ ...settings, expenses: store.items });
 }
 
 function showConverted(totalInDollars) {
   const element = document.querySelector("#converted");
-  const rate = rates[state.currency];
+  const rate = rates[settings.currency];
 
-  if (state.currency === "USD" || rate === undefined) {
+  if (settings.currency === "USD" || rate === undefined) {
     element.textContent = ratesMessage;
   } else {
-    element.textContent = `About ${formatMoney(totalInDollars * rate, state.currency)} at today's rate`;
+    element.textContent = `About ${formatMoney(totalInDollars * rate, settings.currency)} at today's rate`;
   }
 }
 
 function render() {
-  const { budget, expenses, currency } = state;
-  const total = totalOf(expenses);
-  const summary = describeSpending(total, budget);
+  const total = store.total;
+  const summary = describeSpending(total, settings.budget);
 
   document.querySelector("#greeting").textContent =
     `Welcome back, ${owner.name}`;
   document.querySelector("#total").textContent = formatMoney(total);
-  document.querySelector("#budget").value = budget;
-  document.querySelector("#currency").value = currency;
+  document.querySelector("#budget").value = settings.budget;
+  document.querySelector("#currency").value = settings.currency;
   showConverted(total);
 
   const statusElement = document.querySelector("#status");
@@ -50,7 +43,7 @@ function render() {
   statusElement.classList.toggle("over", summary.isOver);
   statusElement.classList.toggle("ok", !summary.isOver);
 
-  document.querySelector("#expenses").innerHTML = expenses
+  document.querySelector("#expenses").innerHTML = store.items
     .map(({ id, title, amount, category }) => {
       return `
         <li>
@@ -64,13 +57,15 @@ function render() {
     })
     .join("");
 
-  const totals = categoryTotals(expenses);
-  document.querySelector("#categories").innerHTML = Object.keys(totals)
+  const totals = store.totalsByCategory();
+  document.querySelector("#categories-title").textContent =
+    `By category (${store.categories().size})`;
+  document.querySelector("#categories").innerHTML = [...totals]
     .map(
-      (category) => `
+      ([category, amount]) => `
         <li>
           <span class="title">${category}</span>
-          <span class="amount">${formatMoney(totals[category])}</span>
+          <span class="amount">${formatMoney(amount)}</span>
         </li>`,
     )
     .join("");
@@ -107,15 +102,15 @@ form.addEventListener("submit", (event) => {
   }
 
   errorElement.textContent = "";
-  setState({
-    expenses: addExpense(state.expenses, {
-      id: String(Date.now()),
-      title,
-      amount,
-      category: data.get("category"),
-    }),
+  store.add({
+    id: String(Date.now()),
+    title,
+    amount,
+    category: data.get("category"),
   });
 
+  persist();
+  render();
   form.reset();
   form.elements.title.focus();
 });
@@ -124,16 +119,24 @@ document.querySelector("#expenses").addEventListener("click", (event) => {
   const button = event.target.closest("button.delete");
   if (!button) return;
 
-  setState({ expenses: removeExpense(state.expenses, button.dataset.id) });
+  store.remove(button.dataset.id);
+  persist();
+  render();
 });
 
 document.querySelector("#budget").addEventListener("change", (event) => {
   const budget = Number(event.target.value);
-  if (budget > 0) setState({ budget });
+  if (budget > 0) {
+    settings.budget = budget;
+    persist();
+    render();
+  }
 });
 
 document.querySelector("#currency").addEventListener("change", (event) => {
-  setState({ currency: event.target.value });
+  settings.currency = event.target.value;
+  persist();
+  render();
 });
 
 document.querySelector("#reset").addEventListener("click", () => {
