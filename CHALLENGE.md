@@ -1,7 +1,7 @@
-# Challenge: write two functions
+# Challenge: shape your data
 
-1. Write `averageOf(items)` that returns the average expense amount.
-2. Write `biggestExpense(items)` that returns the most expensive expense object.
-3. Show the average under the total on the page by calling `averageOf` inside `render()`.
+1. Add a `date` property (like `"2026-11-30"`) to every expense and show it under the title.
+2. Write `findByCategory(items, category)` that returns a new array. Do not change the original.
+3. Use destructuring in the parameters of `formatMoney` so it accepts `{ amount }` too (hard mode!).
 
-Bonus: can you write `averageOf` using `totalOf`? (Reuse beats copy and paste.)
+Bonus: copy the JSON from the page, change one amount by hand, then `JSON.parse` it in `node`.

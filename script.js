@@ -65,14 +65,18 @@ function render() {
   statusElement.classList.toggle("ok", !summary.isOver);
 
   document.querySelector("#expenses").innerHTML = expenses
-    .map(
-      (expense) => `
+    .map(({ title, amount, category, note }) => {
+      const cleanNote = note?.trim(); // undefined if there is no note
+      return `
         <li>
-          <span class="title">${expense.title}</span>
-          <span class="tag">${expense.category}</span>
-          <span class="amount">${formatMoney(expense.amount)}</span>
-        </li>`,
-    )
+          <span class="title">
+            ${title}
+            ${cleanNote ? `<small>${cleanNote}</small>` : ""}
+          </span>
+          <span class="tag">${category}</span>
+          <span class="amount">${formatMoney(amount)}</span>
+        </li>`;
+    })
     .join("");
 
   const totals = categoryTotals(expenses);
@@ -85,6 +89,13 @@ function render() {
         </li>`,
     )
     .join("");
+
+  // JSON: objects and arrays turned into text (and back again)
+  document.querySelector("#json").textContent = JSON.stringify(
+    expenses,
+    null,
+    2,
+  );
 }
 
 render();
