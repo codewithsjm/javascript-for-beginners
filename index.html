@@ -14,10 +14,17 @@
       <section class="card">
         <p class="label">Total spent</p>
         <p id="total" class="big">$0.00</p>
+        <p id="converted" class="muted"></p>
         <p id="status" class="status"></p>
         <div class="row">
           <label for="budget">Weekly budget ($)</label>
           <input id="budget" type="number" min="1" step="1" />
+          <label for="currency">Show in</label>
+          <select id="currency">
+            <option value="USD">USD</option>
+            <option value="GBP">GBP</option>
+            <option value="EUR">EUR</option>
+          </select>
           <button id="reset" class="link" type="button">Reset demo data</button>
         </div>
       </section>

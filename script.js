@@ -4,6 +4,7 @@ const owner = { name: "Emma", city: "Austin" };
 
 const defaultState = {
   budget: 50,
+  currency: "USD",
   expenses: [
     { id: "seed-1", title: "Coffee", amount: 4.5, category: "food" },
     { id: "seed-2", title: "Lunch", amount: 12.25, category: "food" },
@@ -17,8 +18,11 @@ const defaultState = {
   ],
 };
 
-function formatMoney(amount) {
-  return `$${amount.toFixed(2)}`;
+function formatMoney(amount, currency = "USD") {
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency,
+  }).format(amount);
 }
 
 const totalOf = (items) => items.reduce((sum, item) => sum + item.amount, 0);
@@ -49,6 +53,31 @@ function addExpense(items, newExpense) {
 
 function removeExpense(items, id) {
   return items.filter((item) => item.id !== id);
+}
+
+async function fetchRates() {
+  const response = await fetch(
+    "https://api.frankfurter.dev/v1/latest?base=USD&symbols=GBP,EUR",
+  );
+  const data = await response.json();
+  return { USD: 1, ...data.rates };
+}
+
+let rates = { USD: 1 };
+let ratesMessage = "";
+
+function showConverted(totalInDollars) {
+  const { currency } = state;
+  const element = document.querySelector("#converted");
+
+  if (currency === "USD") {
+    element.textContent = ratesMessage;
+  } else if (rates[currency] === undefined) {
+    element.textContent = ratesMessage;
+  } else {
+    const converted = totalInDollars * rates[currency];
+    element.textContent = `About ${formatMoney(converted, currency)} at today's rate`;
+  }
 }
 
 function loadState() {
@@ -82,6 +111,8 @@ function render() {
     `Welcome back, ${owner.name}`;
   document.querySelector("#total").textContent = formatMoney(total);
   document.querySelector("#budget").value = budget;
+  document.querySelector("#currency").value = state.currency;
+  showConverted(total);
 
   const statusElement = document.querySelector("#status");
   statusElement.textContent = summary.text;
@@ -112,6 +143,11 @@ function render() {
         </li>`,
     )
     .join("");
+}
+
+async function loadRates() {
+  rates = await fetchRates();
+  render();
 }
 
 const form = document.querySelector("#expense-form");
@@ -155,6 +191,10 @@ document.querySelector("#budget").addEventListener("change", (event) => {
   if (budget > 0) setState({ budget });
 });
 
+document.querySelector("#currency").addEventListener("change", (event) => {
+  setState({ currency: event.target.value });
+});
+
 document.querySelector("#reset").addEventListener("click", () => {
   localStorage.removeItem(STORAGE_KEY);
   state = structuredClone(defaultState);
@@ -162,8 +202,4 @@ document.querySelector("#reset").addEventListener("click", () => {
 });
 
 render();
-
-// First version: promises with .then()
-fetch("https://api.frankfurter.dev/v1/latest?base=USD&symbols=GBP,EUR")
-  .then((response) => response.json())
-  .then((data) => console.log(data));
+loadRates();
