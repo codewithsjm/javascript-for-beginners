@@ -16,3 +16,19 @@ if (total > budget) {
 }
 
 console.log(message);
+
+const category = "food";
+let categoryLabel;
+
+switch (category) {
+  case "food":
+    categoryLabel = "Food & drink";
+    break;
+  case "transport":
+    categoryLabel = "Getting around";
+    break;
+  default:
+    categoryLabel = "Other";
+}
+
+console.log(categoryLabel);
