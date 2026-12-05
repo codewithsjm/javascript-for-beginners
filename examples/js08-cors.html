@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>CORS demo</title>
+  </head>
+  <body>
+    <p>Open DevTools (F12) and look at the Console.</p>
+    <script>
+      // example.com does not send the headers that allow other sites to read it.
+      fetch("https://example.com")
+        .then((response) => response.text())
+        .then((text) => console.log(text.length))
+        .catch((error) => console.log("Blocked:", error.message));
+    </script>
+  </body>
+</html>

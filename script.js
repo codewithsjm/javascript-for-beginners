@@ -59,6 +59,10 @@ async function fetchRates() {
   const response = await fetch(
     "https://api.frankfurter.dev/v1/latest?base=USD&symbols=GBP,EUR",
   );
+  if (!response.ok) {
+    throw new Error(`Rates request failed (${response.status})`);
+  }
+
   const data = await response.json();
   return { USD: 1, ...data.rates };
 }
@@ -146,7 +150,17 @@ function render() {
 }
 
 async function loadRates() {
-  rates = await fetchRates();
+  ratesMessage = "Loading rates...";
+  render();
+
+  try {
+    rates = await fetchRates();
+    ratesMessage = "";
+  } catch (error) {
+    console.error(error);
+    ratesMessage = "Couldn't load live rates. Showing US dollars.";
+  }
+
   render();
 }
 
