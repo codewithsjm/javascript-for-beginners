@@ -81,6 +81,7 @@ function render() {
   document.querySelector("#greeting").textContent =
     `Welcome back, ${owner.name}`;
   document.querySelector("#total").textContent = formatMoney(total);
+  document.querySelector("#budget").value = budget;
 
   const statusElement = document.querySelector("#status");
   statusElement.textContent = summary.text;
@@ -147,6 +148,17 @@ document.querySelector("#expenses").addEventListener("click", (event) => {
   if (!button) return;
 
   setState({ expenses: removeExpense(state.expenses, button.dataset.id) });
+});
+
+document.querySelector("#budget").addEventListener("change", (event) => {
+  const budget = Number(event.target.value);
+  if (budget > 0) setState({ budget });
+});
+
+document.querySelector("#reset").addEventListener("click", () => {
+  localStorage.removeItem(STORAGE_KEY);
+  state = structuredClone(defaultState);
+  render();
 });
 
 render();

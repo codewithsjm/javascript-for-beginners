@@ -1,7 +1,6 @@
-# Challenge: make the page do more
+# Challenge: remember one more thing
 
-1. Add a "Clear all" button that empties the list.
-2. When you click an expense title, toggle a `done` class on its `<li>` (you will need event delegation).
-3. Show "No expenses yet" when the list is empty.
-
-Bonus: press `Enter` in the title field and check the form still validates.
+1. Save the chosen category filter (all, food, transport, fun) so it survives a reload.
+2. Add `lastVisit` to the state (an ISO date string) and show "Last visit: ..." under the heading.
+3. Open DevTools > Application > Local Storage and edit the saved JSON by hand. Break it on purpose.
+   Does the `catch` in `loadState` save you?
