@@ -162,3 +162,8 @@ document.querySelector("#reset").addEventListener("click", () => {
 });
 
 render();
+
+// First version: promises with .then()
+fetch("https://api.frankfurter.dev/v1/latest?base=USD&symbols=GBP,EUR")
+  .then((response) => response.json())
+  .then((data) => console.log(data));
