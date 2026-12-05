@@ -15,4 +15,17 @@ function formatMoney(amount) {
 
 const totalOf = (items) => items.reduce((sum, item) => sum + item.amount, 0);
 
-console.log(formatMoney(totalOf(expenses)));
+function describeSpending(total, limit = 50) {
+  const remaining = limit - total;
+
+  if (total > limit) {
+    return {
+      text: `Over budget by ${formatMoney(Math.abs(remaining))}`,
+      isOver: true,
+    };
+  }
+
+  return { text: `${formatMoney(remaining)} left this week`, isOver: false };
+}
+
+console.log(describeSpending(totalOf(expenses), budget));
