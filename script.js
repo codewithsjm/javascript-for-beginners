@@ -8,12 +8,11 @@ const settings = {
 
 const { budget } = settings;
 
-const expenses = [
-  { title: "Coffee", amount: 4.5, category: "food" },
-  { title: "Lunch", amount: 12.25, category: "food", note: "  Team lunch  " },
-  { title: "Train ticket", amount: 18.4, category: "transport" },
-  { title: "Groceries", amount: 61.4, category: "food" },
-  { title: "Movie night", amount: 14, category: "fun" },
+let expenses = [
+  { id: "seed-1", title: "Coffee", amount: 4.5, category: "food" },
+  { id: "seed-2", title: "Lunch", amount: 12.25, category: "food" },
+  { id: "seed-3", title: "Train ticket", amount: 18.4, category: "transport" },
+  { id: "seed-4", title: "Movie night", amount: 14, category: "fun" },
 ];
 
 function formatMoney(amount) {
@@ -42,13 +41,12 @@ function categoryTotals(items) {
   }, {});
 }
 
-// Never change the old array: build a new one with spread.
 function addExpense(items, newExpense) {
   return [...items, newExpense];
 }
 
-function removeExpense(items, title) {
-  return items.filter((item) => item.title !== title);
+function removeExpense(items, id) {
+  return items.filter((item) => item.id !== id);
 }
 
 function render() {
@@ -66,7 +64,7 @@ function render() {
 
   document.querySelector("#expenses").innerHTML = expenses
     .map(({ title, amount, category, note }) => {
-      const cleanNote = note?.trim(); // undefined if there is no note
+      const cleanNote = note?.trim();
       return `
         <li>
           <span class="title">
@@ -90,12 +88,28 @@ function render() {
     )
     .join("");
 
-  // JSON: objects and arrays turned into text (and back again)
   document.querySelector("#json").textContent = JSON.stringify(
     expenses,
     null,
     2,
   );
 }
+
+const form = document.querySelector("#expense-form");
+
+form.addEventListener("submit", (event) => {
+  event.preventDefault(); // stop the page from reloading
+
+  const data = new FormData(form);
+  const newExpense = {
+    id: String(Date.now()),
+    title: data.get("title"),
+    amount: data.get("amount"),
+    category: data.get("category"),
+  };
+
+  expenses = addExpense(expenses, newExpense);
+  render();
+});
 
 render();
