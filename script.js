@@ -10,7 +10,7 @@ const { budget } = settings;
 
 const expenses = [
   { title: "Coffee", amount: 4.5, category: "food" },
-  { title: "Lunch", amount: 12.25, category: "food" },
+  { title: "Lunch", amount: 12.25, category: "food", note: "  Team lunch  " },
   { title: "Train ticket", amount: 18.4, category: "transport" },
   { title: "Groceries", amount: 61.4, category: "food" },
   { title: "Movie night", amount: 14, category: "fun" },
@@ -40,6 +40,15 @@ function categoryTotals(items) {
     totals[item.category] = (totals[item.category] ?? 0) + item.amount;
     return totals;
   }, {});
+}
+
+// Never change the old array: build a new one with spread.
+function addExpense(items, newExpense) {
+  return [...items, newExpense];
+}
+
+function removeExpense(items, title) {
+  return items.filter((item) => item.title !== title);
 }
 
 function render() {
