@@ -1,12 +1,18 @@
-// Spendly starts here
 const appName = "Spendly";
+const budget = 50;
 let coffee = 4.5;
 let lunch = 12.25;
-let total = coffee + lunch;
+let groceries = 61.4;
+let total = coffee + lunch + groceries;
+const remaining = budget - total;
 
-console.log(appName);
-console.log("Total spent: $" + total);
-console.log(`Total spent: $${total.toFixed(2)}`);
+let message;
+if (total > budget) {
+  message = `Over budget by $${Math.abs(remaining).toFixed(2)}`;
+} else if (total === budget) {
+  message = "Exactly on budget";
+} else {
+  message = `$${remaining.toFixed(2)} left this week`;
+}
 
-document.querySelector("#greeting").textContent = `Welcome to ${appName}`;
-document.querySelector("#total").textContent = `$${total.toFixed(2)}`;
+console.log(message);
