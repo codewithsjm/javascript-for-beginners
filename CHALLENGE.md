@@ -1,7 +1,7 @@
-# Challenge: shape your data
+# Challenge: make the page do more
 
-1. Add a `date` property (like `"2026-11-30"`) to every expense and show it under the title.
-2. Write `findByCategory(items, category)` that returns a new array. Do not change the original.
-3. Use destructuring in the parameters of `formatMoney` so it accepts `{ amount }` too (hard mode!).
+1. Add a "Clear all" button that empties the list.
+2. When you click an expense title, toggle a `done` class on its `<li>` (you will need event delegation).
+3. Show "No expenses yet" when the list is empty.
 
-Bonus: copy the JSON from the page, change one amount by hand, then `JSON.parse` it in `node`.
+Bonus: press `Enter` in the title field and check the form still validates.

@@ -63,7 +63,7 @@ function render() {
   statusElement.classList.toggle("ok", !summary.isOver);
 
   document.querySelector("#expenses").innerHTML = expenses
-    .map(({ title, amount, category, note }) => {
+    .map(({ id, title, amount, category, note }) => {
       const cleanNote = note?.trim();
       return `
         <li>
@@ -73,6 +73,9 @@ function render() {
           </span>
           <span class="tag">${category}</span>
           <span class="amount">${formatMoney(amount)}</span>
+          <button class="delete" data-id="${id}" aria-label="Delete ${title}">
+            &times;
+          </button>
         </li>`;
     })
     .join("");
@@ -121,6 +124,15 @@ form.addEventListener("submit", (event) => {
   render();
   form.reset();
   form.elements.title.focus();
+});
+
+// One listener on the list handles every delete button (event delegation).
+document.querySelector("#expenses").addEventListener("click", (event) => {
+  const button = event.target.closest("button.delete");
+  if (!button) return;
+
+  expenses = removeExpense(expenses, button.dataset.id);
+  render();
 });
 
 render();
