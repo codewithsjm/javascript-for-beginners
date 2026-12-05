@@ -9,26 +9,10 @@ const expenses = [
   { title: "Movie night", amount: 14, category: "fun" },
 ];
 
-const total = expenses.reduce((sum, expense) => sum + expense.amount, 0);
-const remaining = budget - total;
+function formatMoney(amount) {
+  return `$${amount.toFixed(2)}`;
+}
 
-const rows = expenses.map(
-  (expense) => `
-    <li>
-      <span class="title">${expense.title}</span>
-      <span class="tag">${expense.category}</span>
-      <span class="amount">$${expense.amount.toFixed(2)}</span>
-    </li>`,
-);
+const totalOf = (items) => items.reduce((sum, item) => sum + item.amount, 0);
 
-document.querySelector("#greeting").textContent = `Welcome to ${appName}`;
-document.querySelector("#total").textContent = `$${total.toFixed(2)}`;
-document.querySelector("#expenses").innerHTML = rows.join("");
-
-const statusElement = document.querySelector("#status");
-statusElement.textContent =
-  total > budget
-    ? `Over budget by $${Math.abs(remaining).toFixed(2)}`
-    : `$${remaining.toFixed(2)} left this week`;
-statusElement.classList.toggle("over", total > budget);
-statusElement.classList.toggle("ok", total <= budget);
+console.log(formatMoney(totalOf(expenses)));
