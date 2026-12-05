@@ -28,4 +28,46 @@ function describeSpending(total, limit = 50) {
   return { text: `${formatMoney(remaining)} left this week`, isOver: false };
 }
 
-console.log(describeSpending(totalOf(expenses), budget));
+function categoryTotals(items) {
+  return items.reduce((totals, item) => {
+    totals[item.category] = (totals[item.category] ?? 0) + item.amount;
+    return totals;
+  }, {});
+}
+
+function render() {
+  const total = totalOf(expenses);
+  const summary = describeSpending(total, budget);
+
+  document.querySelector("#greeting").textContent = `Welcome to ${appName}`;
+  document.querySelector("#total").textContent = formatMoney(total);
+
+  const statusElement = document.querySelector("#status");
+  statusElement.textContent = summary.text;
+  statusElement.classList.toggle("over", summary.isOver);
+  statusElement.classList.toggle("ok", !summary.isOver);
+
+  document.querySelector("#expenses").innerHTML = expenses
+    .map(
+      (expense) => `
+        <li>
+          <span class="title">${expense.title}</span>
+          <span class="tag">${expense.category}</span>
+          <span class="amount">${formatMoney(expense.amount)}</span>
+        </li>`,
+    )
+    .join("");
+
+  const totals = categoryTotals(expenses);
+  document.querySelector("#categories").innerHTML = Object.keys(totals)
+    .map(
+      (category) => `
+        <li>
+          <span class="title">${category}</span>
+          <span class="amount">${formatMoney(totals[category])}</span>
+        </li>`,
+    )
+    .join("");
+}
+
+render();

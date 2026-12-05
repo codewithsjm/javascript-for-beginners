@@ -1,9 +1,7 @@
-# Challenge: three array moves
+# Challenge: write two functions
 
-Using the `expenses` array:
+1. Write `averageOf(items)` that returns the average expense amount.
+2. Write `biggestExpense(items)` that returns the most expensive expense object.
+3. Show the average under the total on the page by calling `averageOf` inside `render()`.
 
-1. Use `filter` to get only the `food` expenses and log their titles.
-2. Use `map` and `reduce` to get the total of only the `food` expenses.
-3. Use `find` to look up "Movie night" and log its amount.
-
-Bonus: sort the list from most to least expensive with `[...expenses].sort(...)`.
+Bonus: can you write `averageOf` using `totalOf`? (Reuse beats copy and paste.)
