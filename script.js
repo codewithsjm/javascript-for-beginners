@@ -1,19 +1,21 @@
 const appName = "Spendly";
+const STORAGE_KEY = "spendly:v1";
+const owner = { name: "Emma", city: "Austin" };
 
-const settings = {
+const defaultState = {
   budget: 50,
-  currency: "USD",
-  owner: { name: "Emma", city: "Austin" },
+  expenses: [
+    { id: "seed-1", title: "Coffee", amount: 4.5, category: "food" },
+    { id: "seed-2", title: "Lunch", amount: 12.25, category: "food" },
+    {
+      id: "seed-3",
+      title: "Train ticket",
+      amount: 18.4,
+      category: "transport",
+    },
+    { id: "seed-4", title: "Movie night", amount: 14, category: "fun" },
+  ],
 };
-
-const { budget } = settings;
-
-let expenses = [
-  { id: "seed-1", title: "Coffee", amount: 4.5, category: "food" },
-  { id: "seed-2", title: "Lunch", amount: 12.25, category: "food" },
-  { id: "seed-3", title: "Train ticket", amount: 18.4, category: "transport" },
-  { id: "seed-4", title: "Movie night", amount: 14, category: "fun" },
-];
 
 function formatMoney(amount) {
   return `$${amount.toFixed(2)}`;
@@ -49,12 +51,35 @@ function removeExpense(items, id) {
   return items.filter((item) => item.id !== id);
 }
 
+function loadState() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    return saved ? JSON.parse(saved) : structuredClone(defaultState);
+  } catch {
+    return structuredClone(defaultState); // saved text was broken: start fresh
+  }
+}
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+let state = loadState();
+
+// One place changes the data, saves it, and redraws the page.
+function setState(changes) {
+  state = { ...state, ...changes };
+  saveState();
+  render();
+}
+
 function render() {
+  const { budget, expenses } = state;
   const total = totalOf(expenses);
   const summary = describeSpending(total, budget);
 
   document.querySelector("#greeting").textContent =
-    `Welcome back, ${settings.owner.name}`;
+    `Welcome back, ${owner.name}`;
   document.querySelector("#total").textContent = formatMoney(total);
 
   const statusElement = document.querySelector("#status");
@@ -63,14 +88,10 @@ function render() {
   statusElement.classList.toggle("ok", !summary.isOver);
 
   document.querySelector("#expenses").innerHTML = expenses
-    .map(({ id, title, amount, category, note }) => {
-      const cleanNote = note?.trim();
+    .map(({ id, title, amount, category }) => {
       return `
         <li>
-          <span class="title">
-            ${title}
-            ${cleanNote ? `<small>${cleanNote}</small>` : ""}
-          </span>
+          <span class="title">${title}</span>
           <span class="tag">${category}</span>
           <span class="amount">${formatMoney(amount)}</span>
           <button class="delete" data-id="${id}" aria-label="Delete ${title}">
@@ -90,23 +111,17 @@ function render() {
         </li>`,
     )
     .join("");
-
-  document.querySelector("#json").textContent = JSON.stringify(
-    expenses,
-    null,
-    2,
-  );
 }
 
 const form = document.querySelector("#expense-form");
 const errorElement = document.querySelector("#form-error");
 
 form.addEventListener("submit", (event) => {
-  event.preventDefault(); // stop the page from reloading
+  event.preventDefault();
 
   const data = new FormData(form);
   const title = data.get("title").trim();
-  const amount = Number(data.get("amount")); // form values are strings!
+  const amount = Number(data.get("amount"));
 
   if (!title || !(amount > 0)) {
     errorElement.textContent = "Enter a title and an amount above 0.";
@@ -114,25 +129,24 @@ form.addEventListener("submit", (event) => {
   }
 
   errorElement.textContent = "";
-  expenses = addExpense(expenses, {
-    id: String(Date.now()),
-    title,
-    amount,
-    category: data.get("category"),
+  setState({
+    expenses: addExpense(state.expenses, {
+      id: String(Date.now()),
+      title,
+      amount,
+      category: data.get("category"),
+    }),
   });
 
-  render();
   form.reset();
   form.elements.title.focus();
 });
 
-// One listener on the list handles every delete button (event delegation).
 document.querySelector("#expenses").addEventListener("click", (event) => {
   const button = event.target.closest("button.delete");
   if (!button) return;
 
-  expenses = removeExpense(expenses, button.dataset.id);
-  render();
+  setState({ expenses: removeExpense(state.expenses, button.dataset.id) });
 });
 
 render();
