@@ -1,5 +1,12 @@
 const appName = "Spendly";
-const budget = 50;
+
+const settings = {
+  budget: 50,
+  currency: "USD",
+  owner: { name: "Emma", city: "Austin" },
+};
+
+const { budget } = settings;
 
 const expenses = [
   { title: "Coffee", amount: 4.5, category: "food" },
@@ -39,7 +46,8 @@ function render() {
   const total = totalOf(expenses);
   const summary = describeSpending(total, budget);
 
-  document.querySelector("#greeting").textContent = `Welcome to ${appName}`;
+  document.querySelector("#greeting").textContent =
+    `Welcome back, ${settings.owner.name}`;
   document.querySelector("#total").textContent = formatMoney(total);
 
   const statusElement = document.querySelector("#status");
