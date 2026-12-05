@@ -1,7 +1,7 @@
-# Challenge: your own first numbers
+# Challenge: three states
 
-1. Add a third expense (`let snack = 3.75;`) and include it in `total`.
-2. Change the greeting to use your own name with a template literal.
-3. Run `node examples/js01-const.js` and read the error message out loud.
+Change `budget` to `100`, then to `78.15`, then back to `50`. Does the message and its color change each time?
 
-Bonus: what does `console.log(typeof total)` print? Why?
+1. Add a fourth message: if you've spent more than 80% of the budget, show "Careful: almost at your limit".
+2. Add `transport` and `fun` categories to the `switch`.
+3. Run `node examples/js02-equality.js` and explain each line to a friend.

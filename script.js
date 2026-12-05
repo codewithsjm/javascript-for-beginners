@@ -32,3 +32,11 @@ switch (category) {
 }
 
 console.log(categoryLabel);
+
+document.querySelector("#greeting").textContent = `Welcome to ${appName}`;
+document.querySelector("#total").textContent = `$${total.toFixed(2)}`;
+
+const statusElement = document.querySelector("#status");
+statusElement.textContent = message;
+statusElement.classList.toggle("over", total > budget);
+statusElement.classList.toggle("ok", total <= budget);
