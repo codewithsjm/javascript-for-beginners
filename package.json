@@ -1,0 +1,11 @@
+{
+  "name": "spendly",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Spendly: an expense tracker you build while learning JavaScript.",
+  "scripts": {
+    "start": "npx serve ."
+  },
+  "license": "MIT"
+}
