@@ -9,14 +9,10 @@ const expenses = [
   { title: "Movie night", amount: 14, category: "fun" },
 ];
 
-// A classic for loop
-let total = 0;
-for (let i = 0; i < expenses.length; i++) {
-  total += expenses[i].amount;
-}
-console.log(total);
+const titles = expenses.map((expense) => expense.title);
+const bigOnes = expenses.filter((expense) => expense.amount > 15);
+const train = expenses.find((expense) => expense.category === "transport");
 
-// A friendlier loop
-for (const expense of expenses) {
-  console.log(`${expense.title}: $${expense.amount.toFixed(2)}`);
-}
+console.log(titles);
+console.log(bigOnes);
+console.log(train);
