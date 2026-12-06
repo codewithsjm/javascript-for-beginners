@@ -36,6 +36,7 @@ Stuck? Compare your code with the tag, or run `git diff js05 js06` to see what c
 | `js10` | Debugging like a pro          | Five broken scripts, fixed with DevTools      |
 | `js11` | Test and clean up             | Tests with `node --test`, Prettier and ESLint |
 | `js12` | Ship it                       | Deploy to GitHub Pages, what to learn next    |
+| `js13` | Bonus: build with AI          | A CSV export written with AI, then reviewed   |
 
 Each part also has a `CHALLENGE.md`: a small task to try yourself before you watch the solution.
 
