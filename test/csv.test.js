@@ -29,3 +29,8 @@ test("doubles quotes inside a title", () => {
   const csv = toCsv([{ ...coffee, title: 'The "good" bagel' }]);
   assert.match(csv, /"The ""good"" bagel"/);
 });
+
+test("stops a title from running as a spreadsheet formula", () => {
+  const csv = toCsv([{ ...coffee, title: "=1+1" }]);
+  assert.match(csv, /,'=1\+1,/);
+});
