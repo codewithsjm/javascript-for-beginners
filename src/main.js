@@ -1,5 +1,6 @@
 import { formatMoney } from "./money.js";
 import { formatDate, today } from "./dates.js";
+import { toCsv } from "./csv.js";
 import { ExpenseStore, describeSpending } from "./expenses.js";
 import { fetchRates } from "./rates.js";
 import { loadState, resetState, saveState } from "./storage.js";
@@ -148,6 +149,15 @@ document.querySelector("#currency").addEventListener("change", (event) => {
 document.querySelector("#reset").addEventListener("click", () => {
   resetState();
   location.reload();
+});
+
+document.querySelector("#export").addEventListener("click", () => {
+  const blob = new Blob([toCsv(store.items)], { type: "text/csv" });
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = "spendly-expenses.csv";
+  link.click();
+  URL.revokeObjectURL(link.href);
 });
 
 render();
